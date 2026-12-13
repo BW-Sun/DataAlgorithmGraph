@@ -1,31 +1,51 @@
 # DataAlgorithmGraph
 
-项目初始化。
-
 ## 项目目标
 
-当前项目目标为构建一个基于数据算法图的数据算法调用框架，可自由组装算法子图，完成数据算法构建。
+构建一个基于数据算法图的数据算法调用框架，可自由组装算法子图，完成数据算法构建。
 
-## 协作模式
+## AI 开发框架
 
-本项目采用「人下指令、AI 执行」的模式：人提出需求与验收标准，AI 负责实现与提交，人随时 review 与介入，也支持人工直接提交代码。
+本项目采用四层 AI + 人协作开发框架：**需求规划 → 具体设计 → 任务拆分 → 任务执行（提供结果报告）**。所有行为（AI 和人）都基于任务展开，所有需求进度通过记录维护，防止冲突与混乱，并严格遵循外部的开发准则与架构设计。
 
-- [CONTRIBUTING.md](CONTRIBUTING.md)：协作约定（提需求、review、分支策略）
+详见 [docs/framework/OVERVIEW.md](docs/framework/OVERVIEW.md) 与 [docs/framework/WORKFLOW.md](docs/framework/WORKFLOW.md)。
+
+| 层 | 产物 | 目录 | ID |
+| --- | --- | --- | --- |
+| L1 需求规划 | 需求文档 | `docs/requirements/` | REQ-NNN |
+| L2 需求设计 | 设计文档 | `docs/designs/` | DSG-NNN |
+| L3 任务拆分 | 任务卡 | `docs/tasks/` | TSK-NNN |
+| L4 任务执行 | 任务报告 | `docs/tasks/reports/` | RPT-TSK-NNN |
+
+任务执行四阶段：P1 意图理解 → P2 代码开发 → P3 UT 验证回归 → P4 alpha 测试回归。
+
+## 协作与约束
+
+- [CONTRIBUTING.md](CONTRIBUTING.md)：协作约定（提需求、执行、review、分支、进度）
 - [AGENTS.md](AGENTS.md)：AI 工作约定
-- [docs/architecture.md](docs/architecture.md)：架构概览
-- `docs/specs/`：任务规格（协作契约）
-- `docs/decisions/`：架构决策记录（ADR）
+- [开发准则](docs/guides/DEVELOPMENT_STANDARDS.md)：强制约束
+- [架构设计](docs/architecture.md)：架构约束
+- [架构决策记录](docs/decisions/)：ADR
+- [进度记录](docs/progress/)：事件流 + 状态总览（单一事实源）
 
 ## 目录结构
 
 ```
-docs/         架构、任务规格、决策记录
-src/core/     框架核心：图引擎、调度、依赖解析
-src/algorithms/ 算法节点实现
-src/api/      对外调用接口
-tests/        测试
-examples/     组装算法子图的示例
-config/       示例配置
-scripts/      开发/校验脚本
-.ai/          AI 中间产物（不进 Git）
+docs/
+  framework/     框架定义（总览、工作流）
+  guides/        开发准则（约束）
+  requirements/  L1 需求
+  designs/       L2 设计
+  tasks/         L3 任务卡 + L4 报告
+  progress/      进度记录（事件流 + 总览）
+  decisions/     架构决策记录（ADR）
+  specs/         历史任务规格（兼容旧内容）
+src/core/        框架核心：图引擎、调度、依赖解析
+src/algorithms/  算法节点实现
+src/api/         对外调用接口
+tests/           测试
+examples/        组装算法子图的示例
+config/          示例配置
+scripts/         开发/校验脚本
+.ai/             AI 中间产物（不进 Git）
 ```
