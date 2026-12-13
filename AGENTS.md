@@ -23,6 +23,7 @@
 所有行为（AI 和人）必须严格遵循：
 
 - 开发准则：`docs/guides/DEVELOPMENT_STANDARDS.md`
+- **Python Clean Code 准则：`docs/guides/CLEAN_CODE_PYTHON.md`（编写/审查 Python 代码时必须逐条遵守，含提交前自检清单）**
 - 架构设计：`docs/architecture.md`
 
 与约束冲突时，以约束为准；需修订约束时走 `docs/decisions/` 的 ADR 流程，不得绕过。

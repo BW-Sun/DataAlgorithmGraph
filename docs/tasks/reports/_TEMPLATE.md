@@ -40,6 +40,7 @@
 ## 4. 约束核对声明
 
 - [ ] 符合 `docs/guides/DEVELOPMENT_STANDARDS.md`
+- [ ] 符合 `docs/guides/CLEAN_CODE_PYTHON.md`（Python 代码已完成其中「提交前自检清单」逐项确认）
 - [ ] 符合 `docs/architecture.md`
 - 说明：
 

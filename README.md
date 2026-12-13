@@ -24,6 +24,7 @@
 - [CONTRIBUTING.md](CONTRIBUTING.md)：协作约定（提需求、执行、review、分支、进度）
 - [AGENTS.md](AGENTS.md)：AI 工作约定
 - [开发准则](docs/guides/DEVELOPMENT_STANDARDS.md)：强制约束
+- [Python Clean Code 准则](docs/guides/CLEAN_CODE_PYTHON.md)：Python 代码风格与质量要求（AI 强制遵守）
 - [架构设计](docs/architecture.md)：架构约束
 - [架构决策记录](docs/decisions/)：ADR
 - [进度记录](docs/progress/)：事件流 + 状态总览（单一事实源）

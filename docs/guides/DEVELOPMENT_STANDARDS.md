@@ -6,7 +6,7 @@
 
 - 一切开发以任务（TSK）为最小单元，代码改动必须挂在某个 TSK 下。
 - 一切进度以记录为准（事件流 + 状态总览），禁止口头/临时状态。
-- 一切行为先核对约束：开发准则（本文件）+ 架构设计（`docs/architecture.md`）。
+- 一切行为先核对约束：开发准则（本文件）+ Python Clean Code 准则（`docs/guides/CLEAN_CODE_PYTHON.md`）+ 架构设计（`docs/architecture.md`）。
 - 与约束冲突时，先修订约束（走 ADR），再继续工作。
 
 ## 2. 编码规范
@@ -16,7 +16,7 @@
   - scope：`core` / `algorithms` / `api` / `docs` 等
 - 每个公开接口必须有文档字符串/注释，说明用途、输入、输出。
 - 禁止提交调试代码、密钥、临时文件。
-- 代码风格统一（后续可由工具配置固化）。
+- **Python 代码的具体风格与质量要求以 `docs/guides/CLEAN_CODE_PYTHON.md` 为准**（命名、函数设计、类型注解、docstring、异常处理、测试、AI 反模式与自检清单），该准则对本仓库所有 Python 代码强制生效。
 
 ## 3. 测试规范
 
