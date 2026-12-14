@@ -41,7 +41,8 @@
 | `docs/framework/` | 框架定义 | 谨慎，改框架需人确认 |
 | `docs/decisions/` | 架构决策记录（ADR） | 可新建，需人确认 |
 | `src/core/` | 图引擎、调度、依赖解析 | 谨慎，需有对应 TSK |
-| `src/algorithms/` | 算法节点实现 | 可，需带测试 |
+| `src/algorithms/` | 算法子图实现（完整算法，如主键发掘） | 可，需带测试 |
+| `src/utils/` | 通用工具类（归一化等细粒度操作，非算法子图） | 可，需带测试 |
 | `src/api/` | 对外调用接口 | 谨慎，需有对应 TSK |
 | `tests/` | 单元测试与集成测试 | 可，改代码必须补测试 |
 | `examples/`、`config/`、`scripts/` | 示例、配置、脚本 | 可 |
@@ -51,7 +52,7 @@
 
 - 提交信息格式：`<type>(<scope>): <描述> [TSK-NNN]`
   - type：`feat` / `fix` / `docs` / `refactor` / `test` / `chore`
-  - scope：`core` / `algorithms` / `api` / `docs` 等
+  - scope：`core` / `algorithms` / `utils` / `api` / `docs` 等
   - 例：`feat(algorithms): 新增归一化节点 [TSK-003]`
 - 提交信息必须包含关联的 `TSK-NNN`。
 - 每次代码改动必须附带或更新对应测试。
