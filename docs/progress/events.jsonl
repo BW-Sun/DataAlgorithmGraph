@@ -6,3 +6,9 @@
 {"ts":"2026-12-14T22:20:04+08:00","actor":"AI","event":"create","dsg":"ADR-005","note":"ADR: Data three-layer structure, contract and lineage (proposed)"}
 {"ts":"2026-12-14T22:20:05+08:00","actor":"AI","event":"create","dsg":"ADR-006","note":"ADR: trainable graph - bypass strategy and bilevel training (proposed)"}
 {"ts":"2026-12-14T22:20:06+08:00","actor":"AI","event":"correct","note":"AGENTS.md directory table: add src/utils/; architecture.md professional refinement and ADR mapping appendix"}
+{"ts":"2026-12-15T22:10:40+08:00","actor":"AI","event":"create","req":"REQ-001","note":"REQ-001 Data and DataGraph core design (draft)"}
+{"ts":"2026-12-15T22:10:41+08:00","actor":"AI","event":"create","dsg":"DSG-001","req":"REQ-001","note":"DSG-001 BaseData design (draft)"}
+{"ts":"2026-12-15T22:10:42+08:00","actor":"AI","event":"create","dsg":"DSG-002","req":"REQ-001","note":"DSG-002 DataGraph design (draft)"}
+{"ts":"2026-12-15T22:10:43+08:00","actor":"AI","event":"create","dsg":"ADR-007","note":"ADR-007 DataGraph parallel/loop/checkpoint execution model (proposed); supersedes ADR-003"}
+{"ts":"2026-12-15T22:10:44+08:00","actor":"AI","event":"correct","dsg":"ADR-003","note":"Mark ADR-003 as deprecated; superseded by ADR-007; architecture.md execution model updated"}
+{"ts":"2026-12-15T22:21:12+08:00","actor":"AI","event":"correct","note":"Split docs/architecture.md into docs/architecture/README.md (overview) plus 7 detail docs; updated all references"}

@@ -6,7 +6,7 @@
 
 - 一切开发以任务（TSK）为最小单元，代码改动必须挂在某个 TSK 下。
 - 一切进度以记录为准（事件流 + 状态总览），禁止口头/临时状态。
-- 一切行为先核对约束：开发准则（本文件）+ Python Clean Code 准则（`docs/guides/CLEAN_CODE_PYTHON.md`）+ 架构设计（`docs/architecture.md`）。
+- 一切行为先核对约束：开发准则（本文件）+ Python Clean Code 准则（`docs/guides/CLEAN_CODE_PYTHON.md`）+ 架构设计（`docs/architecture/README.md` 及架构细节文档）。
 - 与约束冲突时，先修订约束（走 ADR），再继续工作。
 
 ## 2. 编码规范

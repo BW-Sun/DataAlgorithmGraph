@@ -16,7 +16,7 @@
 ## 最高约束
 
 - 开发准则：`docs/guides/DEVELOPMENT_STANDARDS.md`
-- 架构设计：`docs/architecture.md`
+- 架构设计：`docs/architecture/README.md`（总览，细节见 `docs/architecture/`）
 
 人与 AI 的一切行为都必须遵循；冲突时以约束为准，修订约束走 `docs/decisions/` 的 ADR。
 

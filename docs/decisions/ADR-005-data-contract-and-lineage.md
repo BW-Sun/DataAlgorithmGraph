@@ -3,7 +3,7 @@
 - **状态**：提议（待确认）
 - **日期**：2026-12-14
 - **决策者**：项目负责人
-- **关联文档**：`docs/architecture.md`（Data 数据模型、数据维度与算法语义）
+- **关联文档**：`docs/architecture/data-model.md`、`docs/architecture/data-dimensions.md`（Data 数据模型、数据维度与算法语义）
 
 ## 背景
 
@@ -30,4 +30,3 @@
 
 - 每个 Data 子类与子图都需维护契约声明，增加开发负担。
 - 契约变更需同步更新消费方，存在兼容性管理成本。
-

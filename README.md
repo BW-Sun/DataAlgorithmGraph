@@ -25,7 +25,7 @@
 - [AGENTS.md](AGENTS.md)：AI 工作约定
 - [开发准则](docs/guides/DEVELOPMENT_STANDARDS.md)：强制约束
 - [Python Clean Code 准则](docs/guides/CLEAN_CODE_PYTHON.md)：Python 代码风格与质量要求（AI 强制遵守）
-- [架构设计](docs/architecture.md)：架构约束
+- [架构设计](docs/architecture/README.md)：架构约束（总览；细节见 `docs/architecture/`）
 - [架构决策记录](docs/decisions/)：ADR
 - [进度记录](docs/progress/)：事件流 + 状态总览（单一事实源）
 
@@ -33,6 +33,7 @@
 
 ```
 docs/
+  architecture/  架构设计总览 + 架构细节文档
   framework/     框架定义（总览、工作流）
   guides/        开发准则（约束）
   requirements/  L1 需求
@@ -43,6 +44,7 @@ docs/
   specs/         历史任务规格（兼容旧内容）
 src/core/        框架核心：图引擎、调度、依赖解析
 src/algorithms/  算法节点实现
+src/utils/       通用工具类
 src/api/         对外调用接口
 tests/           测试
 examples/        组装算法子图的示例

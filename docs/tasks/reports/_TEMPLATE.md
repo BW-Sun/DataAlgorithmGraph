@@ -41,7 +41,7 @@
 
 - [ ] 符合 `docs/guides/DEVELOPMENT_STANDARDS.md`
 - [ ] 符合 `docs/guides/CLEAN_CODE_PYTHON.md`（Python 代码已完成其中「提交前自检清单」逐项确认）
-- [ ] 符合 `docs/architecture.md`
+- [ ] 符合 `docs/architecture/README.md` 及对应架构细节文档
 - 说明：
 
 ## 5. 遗留问题与后续建议

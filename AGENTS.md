@@ -24,7 +24,7 @@
 
 - 开发准则：`docs/guides/DEVELOPMENT_STANDARDS.md`
 - **Python Clean Code 准则：`docs/guides/CLEAN_CODE_PYTHON.md`（编写/审查 Python 代码时必须逐条遵守，含提交前自检清单）**
-- 架构设计：`docs/architecture.md`
+- 架构设计：`docs/architecture/README.md`（总览）；架构细节见 `docs/architecture/` 下各章节文档
 
 与约束冲突时，以约束为准；需修订约束时走 `docs/decisions/` 的 ADR 流程，不得绕过。
 
@@ -40,6 +40,7 @@
 | `docs/guides/` | 开发准则（约束） | 谨慎，改约束需人确认 |
 | `docs/framework/` | 框架定义 | 谨慎，改框架需人确认 |
 | `docs/decisions/` | 架构决策记录（ADR） | 可新建，需人确认 |
+| `docs/architecture/` | 架构设计总览与架构细节文档 | 谨慎，改架构需人确认 |
 | `src/core/` | 图引擎、调度、依赖解析 | 谨慎，需有对应 TSK |
 | `src/algorithms/` | 算法子图实现（完整算法，如主键发掘） | 可，需带测试 |
 | `src/utils/` | 通用工具类（归一化等细粒度操作，非算法子图） | 可，需带测试 |

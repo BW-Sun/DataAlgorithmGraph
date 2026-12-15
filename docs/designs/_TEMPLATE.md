@@ -20,7 +20,7 @@
 
 ## 架构约束核对
 
-- [ ] 符合 `docs/architecture.md`
+- [ ] 符合 `docs/architecture/README.md` 及对应架构细节文档
 - [ ] 符合 `docs/guides/DEVELOPMENT_STANDARDS.md`
 - 说明：
 

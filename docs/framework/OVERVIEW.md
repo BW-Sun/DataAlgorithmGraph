@@ -91,7 +91,7 @@ REQ-NNN  ──>  DSG-NNN  ──>  TSK-NNN  ──>  RPT-TSK-NNN
 | --- | --- | --- |
 | 开发准则 | `docs/guides/DEVELOPMENT_STANDARDS.md` | 编码、测试、提交、协作的强制规范 |
 | Python Clean Code 准则 | `docs/guides/CLEAN_CODE_PYTHON.md` | Python 代码的具体风格与质量要求（AI 开发强制遵守） |
-| 架构设计 | `docs/architecture.md` | 系统架构与边界，任何设计/代码不得违背 |
+| 架构设计 | `docs/architecture/README.md`（细节见 `docs/architecture/`） | 系统架构与边界，任何设计/代码不得违背 |
 
 > 当任务执行与约束冲突时，**以约束为准**；若认为约束需要修改，必须先通过 `docs/decisions/` 的 ADR 流程修订约束，再继续任务。
 

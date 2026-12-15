@@ -105,7 +105,7 @@ except NodeExecutionError as exc:
 - 导入顺序：标准库 → 第三方库 → 本项目，组间空行；禁止通配符导入 `from x import *`。
 - 常量集中定义，禁止魔法数字/魔法字符串散落各处。
 - 类优先组合而非继承；继承层次保持在 2 层以内。
-- 依赖方向清晰：`core` 不依赖 `algorithms` / `api`（参照 `docs/architecture.md`）。
+- 依赖方向清晰：`core` 不依赖 `algorithms` / `api`（参照 `docs/architecture/README.md`）。
 
 ---
 
