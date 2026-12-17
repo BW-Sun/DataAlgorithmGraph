@@ -5,7 +5,7 @@
 - **决策者**：项目负责人
 - **关联文档**：`docs/architecture/execution-model.md`、`docs/architecture/runtime-capabilities.md`（历史决策，见 ADR-007）
 
-> **废弃说明**：本决策原定「图级不做并发编排」，与后续 DataGraph 需要支持并行、循环及检查点重跑的需求冲突。已由 [ADR-007](ADR-007-parallel-loop-checkpoint.md) 取代；本文件保留以记录决策历史。
+> **废弃说明**：本决策原定「图级不做并发编排」，与后续算法图需要支持并行、循环及检查点重跑的需求冲突。已由 [ADR-007](ADR-007-parallel-loop-checkpoint.md) 取代；本文件保留以记录决策历史。
 
 ## 背景
 

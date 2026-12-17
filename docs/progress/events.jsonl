@@ -12,3 +12,7 @@
 {"ts":"2026-12-15T22:10:43+08:00","actor":"AI","event":"create","dsg":"ADR-007","note":"ADR-007 DataGraph parallel/loop/checkpoint execution model (proposed); supersedes ADR-003"}
 {"ts":"2026-12-15T22:10:44+08:00","actor":"AI","event":"correct","dsg":"ADR-003","note":"Mark ADR-003 as deprecated; superseded by ADR-007; architecture.md execution model updated"}
 {"ts":"2026-12-15T22:21:12+08:00","actor":"AI","event":"correct","note":"Split docs/architecture.md into docs/architecture/README.md (overview) plus 7 detail docs; updated all references"}
+{"ts":"2026-12-17T22:34:24+08:00","actor":"AI","event":"create","dsg":"DSG-003","req":"REQ-001","note":"DSG-003 AlgorithmGraphRuntime design (draft)"}
+{"ts":"2026-12-17T22:34:25+08:00","actor":"AI","event":"create","dsg":"ADR-008","note":"ADR-008 static AlgorithmGraph, runtime-owned Data and annotated input/output (proposed); revises ADR-007 Data/checkpoint ownership"}
+{"ts":"2026-12-17T22:34:26+08:00","actor":"AI","event":"correct","req":"REQ-001","note":"Revise REQ-001 for BaseData/AlgorithmGraph/AlgorithmGraphRuntime separation; replace DSG-002 DataGraph design with DSG-002 AlgorithmGraph and DSG-003 Runtime; rename architecture subgraph doc to algorithm-graph"}
+{"ts":"2026-12-17T22:58:38+08:00","actor":"AI","event":"correct","note":"Channel revised as default merge strategy per Data field with DataRef path-level merge; OutputField.merge priority and OutputMergeConflictError; ADR-005/007/008 synced"}

@@ -3,7 +3,7 @@
 - **状态**：提议（待确认）
 - **日期**：2026-12-15
 - **决策者**：项目负责人
-- **关联文档**：`docs/architecture/execution-model.md`、`docs/architecture/data-model.md`、DSG-001、DSG-002
+- **关联文档**：`docs/architecture/execution-model.md`、`docs/architecture/data-model.md`、DSG-001、DSG-002、DSG-003
 - **取代**：ADR-003（算法图顺序执行，不引入图级并发调度）
 
 ## 背景
@@ -19,13 +19,13 @@ ADR-003 基于「数据算法图以顺序处理为主」的判断，决定不引
 
 ## 决策
 
-1. **超级步（superstep）执行**：参考 LangGraph StateGraph / Pregel，图执行划分为超级步。每个超级步内，活跃节点共享同一个 Data 实例并行执行，节点可直接修改 Data；节点返回的更新经 BaseData 的 Channel 归并，再计算下一批活跃节点。
+1. **超级步（superstep）执行**：参考 LangGraph StateGraph / Pregel，图执行划分为超级步。每个超级步内，活跃节点共享同一个 Data 实例并行执行；节点显式赋值的输出经 BaseData 的 Channel 归并写回 Data，再计算下一批活跃节点。（原「节点可直接修改 Data」的表述已由 ADR-008 修订为注解式输入输出。）
 2. **并行**：节点可有多条出边，触发多个后继在同一超级步并行（fan-out）；同一超级步内多个分支汇聚到同一节点时，该节点只执行一次（fan-in）。并行执行支持同步节点（线程池）与异步节点（事件循环）。
 3. **循环**：允许条件边回边、`Command.goto` 动态跳转；由 `max_steps`（默认 25）保护，超限抛 `GraphRecursionError`。图不再要求是 DAG。
 4. **并发语义**：框架不检测、不阻断并行写入冲突；`LastValueChannel` 多写入取最后值，`DictMergeChannel` 后写覆盖先写；节点可直接修改共享 Data，并发正确性由使用者负责。
-5. **检查点**：每个超级步成功结束后写入 Checkpoint（数据快照 + `next_nodes` + `step` + `thread_id` 等）；失败超级步不写检查点，保留上一检查点；节点对共享 Data 的直接修改不自动回滚。`CheckpointStore` 定义持久化接口，默认内存实现。
+5. **检查点**：每个超级步成功结束后写入 Checkpoint（数据快照 + `next_nodes` + `step` + `thread_id` 等）；失败超级步不写检查点，保留上一检查点；节点对共享 Data 的直接修改不自动回滚。`Checkpointer` 定义持久化接口，默认内存实现。（注：检查点归属已由 ADR-008 调整为运行态 CheckPointer。）
 6. **恢复与重跑**：支持 resume（从 `next_nodes` 继续）、`update_state`（修改 Data 后继续）、`rerun_from`（从指定节点重跑，可 fork 新线程）、replay（重放）；Data 快照 / 恢复由 BaseData 提供。
-7. **Data 模型与归属**：Data 基类定名为 BaseData，基于 Pydantic；包含建模字段与 `extension` 字典；Channel 注册表与检查点能力内置于 BaseData。DataGraph 以 BaseData 子类为泛型参数，自身持有共享 Data 实例；所有节点共享该 Data。
+7. **Data 模型与归属**：Data 基类定名为 BaseData，基于 Pydantic；包含建模字段与 `extension` 字典；Channel 注册表内置于 BaseData。原设计由 DataGraph 持有共享 Data 与检查点能力，已由 ADR-008 修订为：算法图静态解耦，运行态 `AlgorithmGraphRuntime` 持有 Data 与 `CheckPointer`。
 
 ## 后果
 
@@ -39,7 +39,7 @@ ADR-003 基于「数据算法图以顺序处理为主」的判断，决定不引
 **代价**
 
 - 引入并发执行与循环终止等复杂度，需要测试覆盖死循环；
-- 并行直接修改共享 Data 时结果依赖时序，由使用者保证并发正确性；返回更新的归并按节点 id 排序；
+- 并行输出同一目标时结果依赖归并顺序与通道语义，由使用者保证并发正确性；输出归并按算法图路径排序；
 - 失败超级步中节点已直接修改的 Data 不自动回滚，需要恢复检查点；
 - 检查点可能带来存储与序列化开销，大对象需要外置引用策略；
 - 图结构 / Data 类型变更后，旧检查点可能不兼容，需要指纹校验与迁移策略。
