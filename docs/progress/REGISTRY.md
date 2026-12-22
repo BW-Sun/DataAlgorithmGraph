@@ -2,13 +2,15 @@
 
 > 本文件是人可读的派生视图。权威来源是 `events.jsonl`。如有分歧，以事件流为准。
 
-更新时间：2026-12-17T22:34:24+08:00
+更新时间：2026-12-22T22:37:49+08:00
 
 ## L1 需求（REQ）
 
 | ID | 标题 | 状态 | 创建者 |
 | --- | --- | --- | --- |
 | REQ-001 | BaseData、算法图与运行态核心设计 | draft | AI |
+| REQ-002 | 第一阶段模块体系与模块关系 | draft | AI |
+| REQ-003 | 以 Data 及处理为核心的框架改进 | draft | AI |
 
 ## L2 设计（DSG）
 
@@ -17,6 +19,8 @@
 | DSG-001 | BaseData 设计 | draft | REQ-001 |
 | DSG-002 | AlgorithmGraph 设计 | draft | REQ-001 |
 | DSG-003 | AlgorithmGraphRuntime 设计 | draft | REQ-001 |
+| DSG-004 | 第一阶段模块体系与模块关系设计 | draft | REQ-002 |
+| DSG-005 | 以 Data 及处理为核心的框架改进设计（建议稿） | draft | REQ-003 |
 
 ## 架构决策（ADR）
 

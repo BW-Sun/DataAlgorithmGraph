@@ -16,3 +16,7 @@
 {"ts":"2026-12-17T22:34:25+08:00","actor":"AI","event":"create","dsg":"ADR-008","note":"ADR-008 static AlgorithmGraph, runtime-owned Data and annotated input/output (proposed); revises ADR-007 Data/checkpoint ownership"}
 {"ts":"2026-12-17T22:34:26+08:00","actor":"AI","event":"correct","req":"REQ-001","note":"Revise REQ-001 for BaseData/AlgorithmGraph/AlgorithmGraphRuntime separation; replace DSG-002 DataGraph design with DSG-002 AlgorithmGraph and DSG-003 Runtime; rename architecture subgraph doc to algorithm-graph"}
 {"ts":"2026-12-17T22:58:38+08:00","actor":"AI","event":"correct","note":"Channel revised as default merge strategy per Data field with DataRef path-level merge; OutputField.merge priority and OutputMergeConflictError; ADR-005/007/008 synced"}
+{"ts":"2026-12-22T22:26:39+08:00","actor":"AI","event":"create","req":"REQ-002","note":"REQ-002 first-stage module system and module relationships (draft)"}
+{"ts":"2026-12-22T22:26:40+08:00","actor":"AI","event":"create","dsg":"DSG-004","req":"REQ-002","note":"DSG-004 first-stage module system and module relationships design (draft)"}
+{"ts":"2026-12-22T22:37:49+08:00","actor":"AI","event":"create","req":"REQ-003","note":"REQ-003 data-centric framework improvements (draft)"}
+{"ts":"2026-12-22T22:37:50+08:00","actor":"AI","event":"create","dsg":"DSG-005","req":"REQ-003","note":"DSG-005 data-centric framework improvements design, proposal (draft)"}
