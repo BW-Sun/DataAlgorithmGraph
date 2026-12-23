@@ -20,7 +20,6 @@
 | DSG-002 | AlgorithmGraph 设计 | draft | REQ-001 |
 | DSG-003 | AlgorithmGraphRuntime 设计 | draft | REQ-001 |
 | DSG-004 | 第一阶段模块体系与模块关系设计 | draft | REQ-002 |
-| DSG-005 | 以 Data 及处理为核心的框架改进设计（建议稿） | draft | REQ-003 |
 
 ## 架构决策（ADR）
 

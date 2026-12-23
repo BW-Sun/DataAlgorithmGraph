@@ -34,6 +34,7 @@
 ```
 docs/
   architecture/  架构设计总览 + 架构细节文档
+  discussions/   讨论稿（讨论中的中间文档，非正式设计）
   framework/     框架定义（总览、工作流）
   guides/        开发准则（约束）
   requirements/  L1 需求

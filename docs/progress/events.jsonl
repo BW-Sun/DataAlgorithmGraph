@@ -20,3 +20,4 @@
 {"ts":"2026-12-22T22:26:40+08:00","actor":"AI","event":"create","dsg":"DSG-004","req":"REQ-002","note":"DSG-004 first-stage module system and module relationships design (draft)"}
 {"ts":"2026-12-22T22:37:49+08:00","actor":"AI","event":"create","req":"REQ-003","note":"REQ-003 data-centric framework improvements (draft)"}
 {"ts":"2026-12-22T22:37:50+08:00","actor":"AI","event":"create","dsg":"DSG-005","req":"REQ-003","note":"DSG-005 data-centric framework improvements design, proposal (draft)"}
+{"ts":"2026-12-23T22:02:52+08:00","actor":"AI","event":"correct","dsg":"DSG-005","note":"Move improvement proposal from docs/designs to docs/discussions as discussion-005 (intermediate doc, not formal design); remove DSG-005 from REGISTRY; update references"}
