@@ -252,26 +252,202 @@ query_lineage(data.primary_keys)
 - 收益：存储小、可回滚、可对比。
 - 代价：依赖 DataPatch 与版本能力；版本存储需要保留策略。
 
-#### 2.8 多 Data / 复合 Data 支持（需确认）
+#### 2.8 多 Data / 复合 Data 支持（已确认）
 
 **现状与问题**
 
-当前 Runtime 只有一个 `DataT`。真实场景可能需要 TableData + TimeData 同时存在。
+当前 Runtime 只有一个 `DataT`。真实场景需要同时包含操作 TableData 和 TimeData 的节点。
 
-**改进做法**
+**已确认决策（2026-12-24）**
 
-- 方案 A：复合 `BaseData`（字段为各 Data 类型）；
-- 方案 B：Runtime 持有 `DataContext`（多个命名 Data），算法通过 `DataRef` 根名区分；
-- 是否第一阶段就支持需要项目负责人决定。
+1. 采用**方案 A（用户组合）**：框架只定义基础的 Data 类型，由用户自由组合定义复合 Data；
+2. 组合定义完成后，复合 Data **当作一个 Data 看待**（单一 `DataT`，不引入 `DataContext`）；
+3. 支持一个多节点算法图中**同时包含操作 TableData 和 TimeData 的节点**（各节点通过 `DataRef` 的路径区分，如 `data.table.rows`、`data.time.series`）。
+
+**两个方案的本质区别**
+
+- 方案 A（用户层组合）：仍然只有**一个** Data 模型，只是这个模型里包含多个子 Data 字段；框架的 `DataT` 泛型、`DataRef`、编译、检查点等机制**基本不变**。
+- 方案 B（框架层多 Data）：运行态持有**多个**命名 Data（`DataContext`）；`DataRef` 的第一段是 Data 名；框架的绑定、编译、检查点、血缘等都要支持多 Data。
+
+#### 方案 A：复合 `BaseData`
+
+**模型**
+
+用户定义一个复合 Data 类，字段为各领域 Data：
+
+```python
+class CompositeData(BaseData):
+    table: TableData
+    time: TimeData
+```
 
 **例子**
 
-同时存在表数据与时序数据时，用 `DataRef` 的根名区分：`data.table.rows`、`data.time.series`。
+```python
+class TimeSeriesGraph(AlgorithmGraph[CompositeData]):
+    series: Annotated[list[float], InputField(data.time.series)]
+    ...
+```
+
+`DataRef` 仍从 `data` 根开始，`table` / `time` 是复合模型的字段：`data.table.rows`、`data.time.series`。
+
+**对现有机制的影响**
+
+- Runtime 仍是 `AlgorithmGraphRuntime[CompositeData]`，`data: CompositeData`；
+- `compile(graph, data=CompositeData(table=..., time=...))`：动态字段与 EffectiveData 派生**递归到子 Data 模型**（如输出 `data.table.profile`，重建嵌套的 `TableData` 父模型）；2.11 的「嵌套父模型重建」已经覆盖这一点；
+- 检查点保存整个 CompositeData 快照；血缘按 `DataRef` 记录，天然带 `table.` / `time.` 前缀；
+- `set_data` 替换整个复合 Data。
 
 **收益与代价**
 
-- 收益：覆盖真实多数据源场景。
-- 代价：路径解析与绑定复杂度上升，需要先确认是否第一阶段需要。
+- 收益：不改框架核心机制，实现成本低；第一阶段即可用；静态类型明确（`table: TableData`）。
+- 代价：需要为每种组合定义一个复合类；多个 Data 捆绑在一个模型里，生命周期一致（不能只替换其中一个子 Data，除非重新构造复合对象）；子 Data 的类型变化需要改复合类。
+
+**复合 Data 作为「一个 Data」的含义**
+
+- Runtime 仍为 `AlgorithmGraphRuntime[CompositeData]`，`runtime.data` 是 CompositeData 实例；
+- 所有算法图（含操作 TableData / TimeData 的节点）都在 CompositeData 上下文下声明，`DataRef` 使用绝对路径（`data.table.rows`、`data.time.series`）；
+- 检查点、`set_data`、血缘、编译期 EffectiveData 派生都按「一个 Data」处理；血缘通过路径前缀天然区分来源；
+- 2.11 的动态字段 / EffectiveData 派生递归到子 Data 模型，复合 Data 复用同一机制，无需额外支持。
+
+**需要补充的边界（复合 Data 下的单 Data 算法图复用）**
+
+复合 Data 把 TableData / TimeData 变成了子字段，因此原以 `AlgorithmGraph[TableData]` 声明、`DataRef` 为 `data.rows` 的单 Data 算法图**不能直接**作为复合图中的节点（其 `data` 根是 TableData，而复合图的 `data` 根是 CompositeData）。需要明确处理方式：
+
+- 方案 A1：复合图内的节点统一基于 `CompositeData` 声明，`DataRef` 写绝对路径（`data.table.rows`）——最直接，但单 Data 算法图不能直接复用；
+- 方案 A2：提供「DataRef 前缀绑定 / 适配」，把单 Data 算法图绑定到复合 Data 的某个子字段（类似把 `data.*` 重写为 `data.table.*`）——可复用单 Data 算法图，但需要额外的绑定 / 适配机制；
+- 方案 A3：单 Data 算法图允许通过「视图 / 适配节点」包装后再嵌入（先 `data.table` 取出 TableData，再调用单 Data 算法图）。
+
+建议：第一阶段采用 A1（简单、可预测）；A2 / A3 视复用需求后置。需要项目负责人确认。
+
+#### 讨论补充（2026-12-24）：区分「完整 Data」与「Data 字段」，支持自动组装（已确认）
+
+**用户想法**
+
+在方案 A 基础上进一步细化：
+
+1. 区分**完整的 Data**（可复合）与 **Data 字段**；
+2. 创建图或编译图时，可以传入完整的 Data，也可以传入一个 **Data 字段列表**，由框架**自动组装成完整 Data**；
+3. 用户可以自定义 Data 字段（继承 Data 字段基类）；
+4. 完整 Data 继承 `BaseData`，可以由多个 Data 字段任意组装。
+
+**概念**
+
+| 概念 | 定位 | 说明 |
+| --- | --- | --- |
+| **Data 字段（DataField）** | 可复用的数据单元 | 独立的基类（不继承 `BaseData`），可自定义；如 TableData、TimeData 可作为 Data 字段 |
+| **完整 Data** | 图与运行态操作的数据载体 | 继承 `BaseData`，由多个 Data 字段类任意组合；仍按「一个 Data」看待 |
+
+**已确认决策（2026-12-24）**
+
+1. **`DataField` 是独立基类**：不继承 `BaseData`；与 `BaseData` 共享所需能力（校验、序列化、Channel、DataRef 路径解析）通过公共能力或组合方式复用，而不是继承关系；
+2. **字段列表按「类型名.字段名」组装**：传入的 Data 字段列表以字段的类型名 + 字段名定位，自动组装成完整 Data；
+3. **完整 Data 的两种定义方式**：
+   - 由组装器根据字段类型自动组装：完整 Data 持有多个「字段类型」对应的参数（由组装器推断字段名）；
+   - 用户自定义：完整 Data 的字段参数显式声明为对应的 `DataField` 子类；
+4. **不存在必填 / 非必填**：字段列表与完整 Data 的字段按类型对应，传入什么就组装什么；不再区分必填字段与非必填字段（因此不需要「缺少必填字段报错」的规则）。
+5. **自动组装的字段参数名按 Python 命名规则**：组装器把字段类型名转换为 snake_case 命名完整 Data 中的字段参数（如 `TableField` → `table_field`，`TimeSeriesField` → `time_series_field`）；
+6. **同名冲突时报错**：字段类型同名或字段名冲突时，报错提示，不猜测；
+7. **用户需要同名字段类时自行组装**：如果用户一定要使用同名的字段类，可以自己定义完整 Data 并显式命名（不依赖自动组装）。
+
+**例子**
+
+```python
+class TableField(DataField):       # 用户自定义 Data 字段
+    table_name: str
+    rows: list[Row]
+
+class TimeField(DataField):
+    series: list[float]
+
+class MyData(BaseData):            # 完整 Data：由多个 Data 字段任意组装
+    table: TableField
+    time: TimeField
+```
+
+**传入方式**
+
+- **传入完整 Data**：`compile(graph, data=MyData(table=..., time=...))`——与 2.11 的 `compile(graph, data=...)` 一致；
+- **传入 Data 字段列表**：如 `compile(graph, data=[table_field, time_field])`，框架按「类型名.字段名」自动组装成完整 Data；
+  - 组装规则：以字段的**类型名**确定它属于完整 Data 的哪个字段参数，以**字段名**确定该参数内的字段；
+  - 完整 Data 可由组装器根据字段类型自动组装，也可由用户自定义字段参数为对应字段类型；
+  - 组装结果仍是完整 Data（继承 `BaseData`），后续与传入完整 Data 的流程一致。
+
+**例子（按类型名.字段名组装）**
+
+```python
+table_field = TableField(table_name="orders", rows=rows)   # 类型名 TableField
+time_field = TimeField(series=series)                     # 类型名 TimeField
+
+# 传入字段列表，框架按类型名自动组装成完整 Data
+compiled = graph.compile(data=[table_field, time_field])
+```
+
+**仍需要注意的边界**
+
+1. **类型名.字段名的唯一性**：组装依赖类型名与字段名；若字段类型同名（不同模块同名类）或字段名冲突，报错提示，不能猜测；用户确实需要同名字段类时，自行定义完整 Data 并显式命名；
+2. **`DataField` 与 `BaseData` 的能力复用**：`DataField` 不继承 `BaseData`，但需要校验、序列化、Channel、`DataRef` 路径解析等能力；通过公共能力/组合复用，避免两套实现；
+3. **完整 Data 与动态字段（2.11）的关系**：动态字段仍按现有规则派生；`DataField` 内部的字段也可由输出自动扩展（递归），与 2.11 的「嵌套父模型重建」一致；
+4. **与 2.8 已确认的「当作一个 Data」一致**：传入字段列表只是组装入口，组装后的完整 Data 仍按一个 Data 看待，不引入多 Data 槽；
+5. **不存在必填/非必填**：因此字段列表可以只传入部分字段，完整 Data 中未传入的字段按「未提供」处理（不需要必填校验）；这与 2.11 的「动态字段未产生前视为缺失」一致。
+
+**待确认**
+
+- 无（本讨论补充相关决策已确认）
+
+#### 方案 B：运行态持有 `DataContext`
+
+**模型**
+
+运行态持有一个命名 Data 集合：
+
+```python
+class DataContext:
+    table: TableData
+    time: TimeData
+    # 或实现为 dict[str, BaseData]，按名字取
+```
+
+`DataRef` 的第一段是 Data 名：`data.table.rows`、`data.time.series`。
+
+**子方案：算法图如何声明自己操作哪个 Data**
+
+- **B1（按槽绑定，保留 `AlgorithmGraph[DataT]`）**：算法图仍声明 `AlgorithmGraph[TableData]`，`DataRef` 相对该 Data 写成 `data.rows`；编译/绑定时由运行态把它映射到某个命名槽（如 `table`）。单 Data 算法图可直接复用；需要额外指定「图 → 槽」的绑定关系。
+- **B2（按上下文声明，改算法图类型）**：算法图声明自己依赖多个 Data 槽（如 `AlgorithmGraph[DataContext]`），`DataRef` 写成绝对路径 `data.table.rows`、`data.time.series`。一个多节点算法图可以包含操作不同 Data 的节点，表达力最强，但算法图的类型声明与校验需要重新设计。
+
+**对现有机制的影响**
+
+- `DataRef` 解析要区分「第一段是 Data 名」还是「字段名」；
+- 编译：按 Data 槽分别派生 EffectiveData 与动态字段；图指纹包含槽名与各槽 schema；
+- 检查点：保存多个 Data 的快照与各自 schema 版本；恢复时逐槽校验；
+- 血缘：记录 `(槽名, DataRef)`；
+- `set_data`：可以是整体替换 `DataContext`，或按槽替换；
+- `runtime.compile(graph, data=...)` 的 `data` 变为 `DataContext` 或槽映射。
+
+**收益与代价**
+
+- 收益：多个 Data 独立定义、独立生命周期，可单独替换某个槽；最贴近多数据源场景。
+- 代价：改动面大（`DataRef` 解析、算法图类型、编译、检查点、血缘、set_data）；B1 需要额外的槽绑定；B2 需要重新设计算法图的多 Data 类型声明；与现有 `AlgorithmGraph[DataT]` 泛型不完全兼容。
+
+#### 对比
+
+| 维度 | 方案 A 复合 BaseData | 方案 B DataContext |
+| --- | --- | --- |
+| 框架改动 | 小（复用现有机制，递归处理子模型） | 大（`DataRef` 根语义、编译、检查点、血缘都要改） |
+| 多个 Data 的独立生命周期 | 否（捆绑在一个对象里） | 是（可逐槽替换） |
+| 算法图复用 | 直接复用 `AlgorithmGraph[CompositeData]` | B1 复用单 Data 图并绑定槽；B2 需多 Data 图类型 |
+| 表达力 | 多 Data 组合够用；子 Data 类型固定 | 更强，可混合不同 Data 类型的节点 |
+| 第一阶段成本 | 低，可先做 | 高，建议后置 |
+
+**已确认的取舍**
+
+- 多个子 Data 的生命周期捆绑在复合 Data 内：整体替换（`set_data` 替换 CompositeData），不提供按子 Data 独立替换 / 独立检查点；
+- 复合类由用户自行定义（框架只提供基础 Data 类型）；框架不强制统一命名；
+- 方案 B（`DataContext` / 多 Data 槽）不采纳，保留记录作为替代方案。
+
+**待确认**
+
+- 复合 Data 下的单 Data 算法图复用方式：A1 / A2 / A3 选哪个（建议 A1，后置 A2/A3）。
 
 #### 2.9 处理单元 `DataProcessor` 的中间抽象（可选，谨慎）
 
